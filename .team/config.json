@@ -1,0 +1,33 @@
+{
+  "project_name": "solvex",
+  "builder_worktree": "../solvex-builder",
+  "builder_branch": "feat/builder",
+  "main_branch": "main",
+  "timeouts": {
+    "brainstorm": 480,
+    "decide": 600,
+    "build": 1200,
+    "review": 600,
+    "ask": 480
+  },
+  "agents": {
+    "claude": {
+      "role": "Orchestrator",
+      "cli": "claude",
+      "model": "opus",
+      "effort": "xhigh"
+    },
+    "gemini": {
+      "role": "Skeptic",
+      "cli": "agy",
+      "model": "gemini-4-neon-xhigh",
+      "effort": "xhigh"
+    },
+    "gpt": {
+      "role": "Builder",
+      "cli": "codex",
+      "model": "gpt-6.3-astra",
+      "reasoning_effort": "high"
+    }
+  }
+}

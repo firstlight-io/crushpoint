@@ -1,0 +1,20 @@
+# Team runtime artifacts (logs & temp files)
+.team/logs/
+.team/tmp/
+.team/prompts/
+.team/sessions.json
+
+# Python / Node / OS
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+dist/
+build/
+.next/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
