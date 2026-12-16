@@ -1,8 +1,12 @@
 # Team runtime artifacts (logs & temp files)
-.team/logs/
-.team/tmp/
-.team/prompts/
-.team/sessions.json
+.team/
+team.py
+test_team.py
+gemini-findings.md
+taskforgemini.md
+workforgemini.md
+plan.md
+crushpointv2.md
 
 # Python / Node / OS
 __pycache__/
