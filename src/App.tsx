@@ -24,7 +24,7 @@ import { base, invalid, limit, presets, threshold, woxsen, type Scenario, type V
 import { failures, rank, type Entry, type Trial } from './analysis'
 import { Player, Pool, study as runStudy, withTrack, maxWorkers } from './runtime'
 import { budgets, hotspots as findHotspots, referenceSeeds, seededTrial, type Budget, type Candidate, type Mode, type Objective, type Study } from './optimizer'
-import { Passage, Plan, SiteKey, fitCamera, rampColor, type Camera, type Layer } from './render'
+import { Passage, Plan, SiteKey, createAxonSync, fitCamera, rampColor, type Camera, type Layer } from './render'
 import { Editor, Report, Venues } from './panels'
 import { Brief, Studio } from './studio'
 import { Comparison } from './compare'
@@ -232,8 +232,9 @@ export default function App({ scene, skipIntro }: { scene?: string | null; skipI
   const sensors = m && m.mode !== 'off' ? layout.map(sn => ({
     ...sn, value: m.readings.values[sn.id], level: alerts.find(a => a.sensors.includes(sn.id))?.level,
   })) : undefined
-  const axon = look === 'axon' && !split && wide && !comparison
+  const axon = look === 'axon' && wide && !comparison
   const divided = split && wide
+  const axonSync = useMemo(() => createAxonSync(), [])
   const capture = useRef(0)
   const judge = source.events.findLast((e) => 'door' in e && e.closed)
   const modal = useRef<HTMLDialogElement>(null)
@@ -562,6 +563,9 @@ export default function App({ scene, skipIntro }: { scene?: string | null; skipI
         <span className="muted estimated" title={v.site ?? 'Synthetic venue'}>
           Estimated geometry
         </span>
+        <a className="overviewLink hideSmall" href="?showcase" title="Back to Crushpoint overview">
+          <ArrowLeft /> Overview
+        </a>
         <button className="bare hideSmall" aria-pressed={view === 'lab'} onClick={() => (view === 'lab' ? home() : (freeze(), pool.cancel(), setView('lab')))}>
           <FlaskConical /> Evidence
         </button>
@@ -593,7 +597,7 @@ export default function App({ scene, skipIntro }: { scene?: string | null; skipI
                       <button role="radio" aria-checked={look === 'plan'} onClick={() => setLook('plan')}>
                         Plan
                       </button>
-                      <button role="radio" aria-checked={look === 'axon'} onClick={() => (setAxonError(false), select(''), setLook('axon'), setSplit(false))}>
+                      <button role="radio" aria-checked={look === 'axon'} onClick={() => (setAxonError(false), select(''), setLook('axon'))}>
                         Axon
                       </button>
                     </div>
@@ -623,7 +627,7 @@ export default function App({ scene, skipIntro }: { scene?: string | null; skipI
                           <Plus />
                         </button>
                       </span>}
-                      <button aria-pressed={split} onClick={() => (setSplit(!split), setLook('plan'))}>
+                      <button aria-pressed={split} onClick={() => setSplit(!split)}>
                         <Split />
                         Timelines
                       </button>
@@ -674,7 +678,18 @@ export default function App({ scene, skipIntro }: { scene?: string | null; skipI
                         )}
                         {axon ? (
                           <Suspense fallback={<div className="plan" />}>
-                            <Axon venue={v} sensors={sensors} onUnavailable={() => { setAxonError(true); setLook('plan') }} frame={f} onDoor={s && !atEnd ? (d) => command({ door: d, closed: !s.closed[d] }) : undefined} />
+                            <Axon
+                              venue={v}
+                              sensors={i ? undefined : sensors}
+                              sync={divided ? axonSync : undefined}
+                              compact={divided}
+                              onUnavailable={() => {
+                                setAxonError(true)
+                                setLook('plan')
+                              }}
+                              frame={f}
+                              onDoor={!i && wide && s && !atEnd ? (d) => command({ door: d, closed: !s.closed[d] }) : undefined}
+                            />
                           </Suspense>
                         ) : (
                         <Plan
@@ -696,7 +711,7 @@ export default function App({ scene, skipIntro }: { scene?: string | null; skipI
                   })}
                 </div>
               )}
-              {liveView && wide && !divided && m && alert && !atEnd && hidden !== alertKey && (!axon || selection === alert.id) && (
+              {liveView && wide && !divided && m && alert && !atEnd && hidden !== alertKey && (
                 <AlertCard hide={() => hide(alertKey)} alert={alert} more={alerts.length-1} dispatches={m.dispatches} mode={m.mode}
                   onAct={action => { invalidate(); player.approve(alert, action) }} />
               )}

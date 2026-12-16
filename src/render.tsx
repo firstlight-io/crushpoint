@@ -19,6 +19,33 @@ export type SensorView = {
 const sensorTone = (level?: SensorView['level']) => (level === 'critical' ? '#ff2e4d' : level === 'warning' ? '#e8c547' : '#86dacf')
 export type Camera = { zoom: number; cx: number; cy: number }
 export const fitCamera = (v: Venue): Camera => ({ zoom: 1, cx: v.w / 2, cy: v.h / 2 })
+export type AxonCameraPose = {
+  pos: [number, number, number]
+  target: [number, number, number]
+  zoom: number
+}
+export type AxonSync = {
+  subscribe: (fn: (pose: AxonCameraPose | null, src?: unknown) => void) => () => void
+  publish: (pose: AxonCameraPose, src?: unknown) => void
+  reset: (src?: unknown) => void
+}
+export const createAxonSync = (): AxonSync => {
+  const listeners = new Set<(pose: AxonCameraPose | null, src?: unknown) => void>()
+  return {
+    subscribe(fn) {
+      listeners.add(fn)
+      return () => {
+        listeners.delete(fn)
+      }
+    },
+    publish(pose, src) {
+      for (const fn of listeners) fn(pose, src)
+    },
+    reset(src) {
+      for (const fn of listeners) fn(null, src)
+    },
+  }
+}
 type View = { s: number; x: number; y: number; w: number; h: number }
 export const tones = {
   ground: '#0b0c0e',
@@ -67,6 +94,32 @@ function hatch(c: C, b: Box, color: string, s: number, gap = 5, width = 1) {
   c.restore()
 }
 const mono = (px: number, s: number) => px / s + 'px "Geist Mono Variable",monospace'
+
+// Matte dark pill backing behind on-canvas telemetry numbers so labels stay crisp over dense crowds.
+function pillLabel(c: C, text: string, x: number, y: number, s: number, fg: string, px = 11.5, border?: string) {
+  c.save()
+  c.setLineDash([])
+  c.font = '600 ' + mono(px, s)
+  const w = c.measureText(text).width + 9 / s
+  const h = (px + 6) / s
+  const r = 3 / s
+  const x0 = x - w / 2
+  const y0 = y - h / 2
+  c.beginPath()
+  c.roundRect(x0, y0, w, h, r)
+  c.fillStyle = 'rgba(11, 12, 14, 0.88)'
+  c.fill()
+  if (border) {
+    c.strokeStyle = border
+    c.lineWidth = 1 / s
+    c.stroke()
+  }
+  c.fillStyle = fg
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.fillText(text, x, y + 0.5 / s)
+  c.restore()
+}
 
 // The architectural drawing. Line weights follow a three-step hierarchy:
 // envelope (heaviest), fixed construction, then furniture and annotation.
@@ -764,15 +817,7 @@ export function Plan({
                 if (level === threshold) c.setLineDash([4 / s, 3 / s])
                 c.stroke()
                 if (s > 15 && seg.length >= 24 && level >= threshold) {
-                  c.setLineDash([])
-                  c.font = '600 ' + mono(11, s)
-                  c.textAlign = 'center'
-                  c.strokeStyle = tones.ground
-                  c.lineWidth = 3 / s
-                  c.fillStyle = tones.bone
-                  const text = level + '/m²'
-                  c.strokeText(text, seg[0], seg[1] - 5/s)
-                  c.fillText(text, seg[0], seg[1] - 5/s)
+                  pillLabel(c, level + '/m²', seg[0], seg[1] - 9 / s, s, tones.bone, 10.5, 'rgba(' + r + ',' + gg + ',' + b + ',0.75)')
                 }
                 c.restore()
               })
@@ -928,10 +973,7 @@ export function Plan({
             c.arc(bx + bw / 2, by + bh / 2, 0.17, 0, Math.PI * 2)
             c.fill()
             if (hot && s >= 12 && sn.value !== undefined && sn.door === undefined) {
-              c.font = '600 ' + mono(12, s)
-              c.textAlign = 'center'
-              c.textBaseline = 'bottom'
-              c.fillText(sn.value.toFixed(1) + '/m²', bx + bw / 2, by - 0.15)
+              pillLabel(c, sn.value.toFixed(1) + '/m²', bx + bw / 2, by - 0.55, s, tone, 11, tone)
             }
           } else if (sn.kind === 'counter' && sn.door !== undefined && v.doors[sn.door]) {
             const d = v.doors[sn.door],
@@ -958,10 +1000,9 @@ export function Plan({
               c.fill()
             }
             if (hot && s >= 12 && sn.value !== undefined) {
-              c.font = '600 ' + mono(12, s)
-              c.textAlign = 'center'
-              c.textBaseline = 'middle'
-              c.fillText(Math.round(sn.value) + '/min', p.x + ox * 4.5, p.y + oy * 3.2 + (horizontal ? 0 : -half - 0.5))
+              const lx = p.x + ox * 4.8
+              const ly = p.y + oy * 3.6 + (horizontal ? 0 : -half - 0.7)
+              pillLabel(c, Math.round(sn.value) + '/min', lx, ly, s, tone, 11, tone)
             }
           }
         }

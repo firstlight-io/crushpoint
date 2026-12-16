@@ -57,22 +57,40 @@ function Plan({ frame, closed }: { frame?: Frame; closed: boolean }) {
             const x = side === 'S' ? at : side === 'E' ? 28 : 0,
               y = side === 'S' ? 23 : at
             const blocked = closed && i === 1
+            // 3 x 3 m approach sensor footprint inside each exit, linking the landing preview to the live sensor network.
+            const sx = side === 'S' ? at - 1.5 : side === 'E' ? 25 : 0
+            const sy = side === 'S' ? 20 : Math.min(20, Math.max(0, at - 1.5))
+            const tone = blocked ? '#ff7254' : '#95eddb'
             return (
-              <g key={i} transform={`translate(${x} ${y})`} fill={blocked ? '#ff7254' : '#95eddb'}>
-                <rect x={-width / 2} y="-.13" width={width} height=".26" transform={side === 'S' ? undefined : 'rotate(90)'} />
-                <text x={i === 0 ? 0 : i === 1 ? -2.4 : 2} y={i === 0 ? 1.83 : 0.33}>
-                  D{i + 1}
-                </text>
-                {blocked && (
-                  <circle
-                    r="1.45"
-                    fill="none"
-                    stroke="currentColor"
-                    color="#ff7254"
-                    strokeWidth=".08"
-                    strokeDasharray=".22 .12"
-                  />
-                )}
+              <g key={i}>
+                <rect
+                  x={sx}
+                  y={sy}
+                  width="3"
+                  height="3"
+                  fill={blocked ? 'rgba(255, 114, 84, 0.14)' : 'rgba(149, 237, 219, 0.04)'}
+                  stroke={tone}
+                  strokeOpacity={blocked ? 0.92 : 0.36}
+                  strokeWidth={blocked ? '.11' : '.07'}
+                  strokeDasharray=".28 .22"
+                />
+                <circle cx={sx + 1.5} cy={sy + 1.5} r=".14" fill={tone} fillOpacity={blocked ? 0.95 : 0.45} />
+                <g transform={`translate(${x} ${y})`} fill={tone}>
+                  <rect x={-width / 2} y="-.13" width={width} height=".26" transform={side === 'S' ? undefined : 'rotate(90)'} />
+                  <text x={i === 0 ? 0 : i === 1 ? -2.4 : 2} y={i === 0 ? 1.83 : 0.33}>
+                    D{i + 1}
+                  </text>
+                  {blocked && (
+                    <circle
+                      r="1.45"
+                      fill="none"
+                      stroke="currentColor"
+                      color="#ff7254"
+                      strokeWidth=".08"
+                      strokeDasharray=".22 .12"
+                    />
+                  )}
+                </g>
               </g>
             )
           })}

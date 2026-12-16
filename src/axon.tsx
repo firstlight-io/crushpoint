@@ -15,7 +15,7 @@ import { X, ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-react'
 import type { Snapshot } from './engine'
 import { banks, depth, doorPoint, pitch, type Door, type Venue } from './venue'
 import { contours, displayStep, splat } from './fields'
-import { rampColor } from './render'
+import { rampColor, type AxonCameraPose, type AxonSync } from './render'
 
 export type AxonSensor = {
   id: string
@@ -153,22 +153,49 @@ const blobTexture = () => {
   return new THREE.CanvasTexture(cv)
 }
 
-const screenTexture = () =>
-  canvasTexture(
-    512,
-    (c) => {
-      c.fillStyle = '#f4f2ec'
-      c.fillRect(0, 0, 512, 512)
-      c.fillStyle = '#2b2e32'
-      c.font = '600 54px Geist Variable, sans-serif'
-      c.textAlign = 'center'
-      c.fillText('Crushpoint Live', 256, 250)
-      c.font = '400 26px Geist Variable, sans-serif'
-      c.fillStyle = '#6d6a64'
-      c.fillText('crowd safety monitor', 256, 300)
-    },
-    3,
-  )
+const screenTexture = () => {
+  const cv = document.createElement('canvas')
+  cv.width = 512
+  cv.height = 288
+  const c = cv.getContext('2d')!
+  c.fillStyle = '#f2f0ea'
+  c.fillRect(0, 0, 512, 288)
+  c.strokeStyle = '#32363b'
+  c.lineWidth = 8
+  c.strokeRect(4, 4, 504, 280)
+  c.fillStyle = '#3b7f76'
+  c.fillRect(216, 102, 80, 4)
+  c.fillStyle = '#1d2024'
+  c.font = '600 44px "Geist Variable", sans-serif'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.fillText('Crushpoint Live', 256, 146)
+  c.font = '400 20px "Geist Mono Variable", monospace'
+  c.fillStyle = '#5e5c57'
+  c.fillText('CAMPUS CROWD SAFETY MONITOR', 256, 192)
+  const t = new THREE.CanvasTexture(cv)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+
+const dimensionPlateTexture = (label: string) => {
+  const cv = document.createElement('canvas')
+  cv.width = 256
+  cv.height = 64
+  const c = cv.getContext('2d')!
+  c.fillStyle = '#0b0c0e'
+  c.fillRect(0, 0, 256, 64)
+  c.fillStyle = '#a9a49a'
+  c.font = '500 32px "Geist Mono Variable", monospace'
+  c.textAlign = 'center'
+  c.textBaseline = 'middle'
+  c.fillText(label, 128, 34)
+  const t = new THREE.CanvasTexture(cv)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
 
 type Built = { dispose: () => void }
 
@@ -210,12 +237,14 @@ class AxonScene {
   lite = false
   time = 0
   onFrame: () => void = () => {}
+  onCameraChange: (pose: AxonCameraPose) => void = () => {}
+  private applyingSync = false
   private m = new THREE.Matrix4()
   private col = new THREE.Color()
 
-  constructor(private host: HTMLElement) {
+  constructor(private host: HTMLElement, private compact = false) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5))
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, compact ? 1.25 : 1.5))
     this.renderer.setClearColor(C.ground)
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
@@ -232,10 +261,18 @@ class AxonScene {
     this.controls.minPolarAngle = THREE.MathUtils.degToRad(30)
     this.controls.maxPolarAngle = THREE.MathUtils.degToRad(70)
     this.controls.screenSpacePanning = true
+    this.controls.addEventListener('change', () => {
+      if (this.applyingSync) return
+      this.onCameraChange({
+        pos: [this.camera.position.x, this.camera.position.y, this.camera.position.z],
+        target: [this.controls.target.x, this.controls.target.y, this.controls.target.z],
+        zoom: this.camera.zoom,
+      })
+    })
     this.scene.add(new THREE.HemisphereLight(0xf2f5ff, 0x4a4742, 1.7))
     const sun = new THREE.DirectionalLight(0xfff8ee, 2.1)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.mapSize.set(compact ? 1024 : 2048, compact ? 1024 : 2048)
     sun.shadow.bias = -0.0004
     sun.shadow.normalBias = 0.02
     this.scene.add(sun, sun.target)
@@ -300,6 +337,63 @@ class AxonScene {
     contact.rotation.x = -Math.PI / 2
     contact.position.set(v.w / 2, -0.31, v.h / 2)
     g.add(contact)
+
+    // Subtle CAD survey grid and architectural dimension ticks around the plinth.
+    const pad = 4
+    const gx0 = -pad,
+      gx1 = v.w + pad,
+      gz0 = -pad,
+      gz1 = v.h + pad
+    const minorGrid: number[] = []
+    const majorGrid: number[] = []
+    for (let x = Math.ceil(gx0); x <= Math.floor(gx1); x++) {
+      const target = x % 5 === 0 ? majorGrid : minorGrid
+      target.push(x, -0.305, gz0, x, -0.305, gz1)
+    }
+    for (let z = Math.ceil(gz0); z <= Math.floor(gz1); z++) {
+      const target = z % 5 === 0 ? majorGrid : minorGrid
+      target.push(gx0, -0.305, z, gx1, -0.305, z)
+    }
+    const addLines = (pts: number[], color: number, opacity: number) => {
+      const geo = keep(new THREE.BufferGeometry())
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
+      g.add(new THREE.LineSegments(geo, keep(new THREE.LineBasicMaterial({ color, transparent: true, opacity }))))
+    }
+    addLines(minorGrid, 0x1d2228, 0.55)
+    addLines(majorGrid, 0x2c333b, 0.8)
+
+    // Architectural dimension lines & ticks along South (width) and East (depth) edges.
+    const dOff = 2.0
+    const dimPts: number[] = [
+      // South width dimension line + extension ticks
+      0, -0.29, v.h + dOff, v.w, -0.29, v.h + dOff,
+      0, -0.29, v.h + 0.6, 0, -0.29, v.h + dOff + 0.5,
+      v.w, -0.29, v.h + 0.6, v.w, -0.29, v.h + dOff + 0.5,
+      -0.35, -0.29, v.h + dOff + 0.35, 0.35, -0.29, v.h + dOff - 0.35,
+      v.w - 0.35, -0.29, v.h + dOff + 0.35, v.w + 0.35, -0.29, v.h + dOff - 0.35,
+      // East depth dimension line + extension ticks
+      v.w + dOff, -0.29, 0, v.w + dOff, -0.29, v.h,
+      v.w + 0.6, -0.29, 0, v.w + dOff + 0.5, -0.29, 0,
+      v.w + 0.6, -0.29, v.h, v.w + dOff + 0.5, -0.29, v.h,
+      v.w + dOff - 0.35, -0.29, -0.35, v.w + dOff + 0.35, -0.29, 0.35,
+      v.w + dOff - 0.35, -0.29, v.h - 0.35, v.w + dOff + 0.35, -0.29, v.h + 0.35,
+    ]
+    addLines(dimPts, 0x7d817f, 0.85)
+    const wLabel = new THREE.Mesh(
+      keep(new THREE.PlaneGeometry(4.4, 1.1)),
+      keep(new THREE.MeshBasicMaterial({ map: keep(dimensionPlateTexture(v.w.toFixed(2) + ' m')) })),
+    )
+    wLabel.rotation.x = -Math.PI / 2
+    wLabel.position.set(v.w / 2, -0.28, v.h + dOff)
+    g.add(wLabel)
+    const hLabel = new THREE.Mesh(
+      keep(new THREE.PlaneGeometry(4.4, 1.1)),
+      keep(new THREE.MeshBasicMaterial({ map: keep(dimensionPlateTexture(v.h.toFixed(2) + ' m')) })),
+    )
+    hLabel.rotation.x = -Math.PI / 2
+    hLabel.rotation.z = Math.PI / 2
+    hLabel.position.set(v.w + dOff, -0.28, v.h / 2)
+    g.add(hLabel)
     const granite = keep(graniteTexture())
     granite.repeat.set(v.w / 2.4, v.h / 2.4)
     const floorMat = keep(new THREE.MeshStandardMaterial({ map: granite, roughness: 0.42, metalness: 0.02 }))
@@ -401,13 +495,13 @@ class AxonScene {
         box(f.w, 0.9, f.h, stageMat, f.x + f.w / 2, 0.45, f.y + f.h / 2)
         box(f.w, 0.06, 0.08, oakMat, f.x + f.w / 2, 0.9, f.y + f.h)
         box(0.65, 1.15, 0.5, keep(new THREE.MeshStandardMaterial({ color: C.lectern, roughness: 0.55 })), f.x + f.w * 0.78, 0.9 + 0.575, f.y + f.h * 0.6)
-        const sw = Math.min(f.w * 0.55, 9),
-          sh = sw * 0.56
+        const sw = Math.min(f.w * 0.55, 8.8),
+          sh = sw * (288 / 512)
         const screen = new THREE.Mesh(
           keep(new THREE.PlaneGeometry(sw, sh)),
-          keep(new THREE.MeshBasicMaterial({ map: keep(screenTexture()), color: new THREE.Color(0.82, 0.82, 0.82) })),
+          keep(new THREE.MeshBasicMaterial({ map: keep(screenTexture()), color: new THREE.Color(0.92, 0.92, 0.92) })),
         )
-        screen.position.set(f.x + f.w / 2, Math.min(HEIGHT - 0.4 - sh / 2, 1.6 + sh / 2), 0.02)
+        screen.position.set(f.x + f.w / 2, Math.min(HEIGHT - 0.55 - sh / 2, 1.85 + sh / 2), 0.03)
         g.add(screen)
       } else if (f.kind === 'desk') {
         box(f.w, 0.86, f.h, darkMat, f.x + f.w / 2, 0.43, f.y + f.h / 2)
@@ -493,15 +587,15 @@ class AxonScene {
     line.frustumCulled = false
     g.add(line)
 
-    // People: 1.7 m capsules with soft blob shadows.
+    // People: slimmer sculpted maquette capsules (0.165 m radius) with soft contact shadows.
     const n = v.n
-    const body = keep(new THREE.CapsuleGeometry(0.21, 1.28, 3, 8).translate(0, 0.85, 0))
-    this.people = new THREE.InstancedMesh(body, keep(new THREE.MeshStandardMaterial({ roughness: 0.65 })), n)
+    const body = keep(new THREE.CapsuleGeometry(0.165, 1.26, 3, 10).translate(0, 0.81, 0))
+    this.people = new THREE.InstancedMesh(body, keep(new THREE.MeshStandardMaterial({ roughness: 0.58 })), n)
     this.people.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     this.people.setColorAt(0, C.person)
     this.people.count = 0
     this.people.frustumCulled = false
-    const blob = keep(new THREE.PlaneGeometry(0.95, 0.95).rotateX(-Math.PI / 2))
+    const blob = keep(new THREE.PlaneGeometry(0.82, 0.82).rotateX(-Math.PI / 2))
     this.blobs = new THREE.InstancedMesh(blob, keep(new THREE.MeshBasicMaterial({ map: keep(blobTexture()), transparent: true, depthWrite: false })), n)
     this.blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     this.blobs.count = 0
@@ -534,10 +628,21 @@ class AxonScene {
     }
   }
 
+  applyCameraPose(pose: AxonCameraPose) {
+    this.applyingSync = true
+    this.camera.position.set(pose.pos[0], pose.pos[1], pose.pos[2])
+    this.controls.target.set(pose.target[0], pose.target[1], pose.target[2])
+    this.camera.zoom = pose.zoom
+    this.camera.updateProjectionMatrix()
+    this.controls.update()
+    this.applyingSync = false
+  }
+
   frameView(reset = false) {
     const v = this.venue
     const target = new THREE.Vector3(v.w / 2, 1.2, v.h / 2)
     if (reset) {
+      this.applyingSync = true
       const az = THREE.MathUtils.degToRad(32),
         el = THREE.MathUtils.degToRad(36),
         r = 80
@@ -546,6 +651,8 @@ class AxonScene {
       this.camera.zoom = 1
       this.controls.minAzimuthAngle = az - THREE.MathUtils.degToRad(60)
       this.controls.maxAzimuthAngle = az + THREE.MathUtils.degToRad(60)
+      this.controls.update()
+      this.applyingSync = false
     }
     this.resize()
   }
@@ -555,10 +662,12 @@ class AxonScene {
       h = this.host.clientHeight
     if (!w || !h || !this.venue) return
     const v = this.venue
-    // Fit the diagonal of the room with a margin, whatever the aspect.
-    const span = Math.hypot(v.w, v.h) * 0.43
+    // Fit both vertical height and horizontal span (including CAD dimension ticks & door pills), even in narrow split panes.
+    const diag = Math.hypot(v.w, v.h)
+    const vSpan = diag * 0.43
+    const hSpan = diag * (this.compact ? 0.64 : 0.58)
     const aspect = w / h
-    const half = aspect >= 1 ? span : span / aspect
+    const half = Math.max(vSpan, hSpan / aspect)
     this.camera.left = -half * aspect
     this.camera.right = half * aspect
     this.camera.top = half
@@ -643,30 +752,63 @@ class AxonScene {
       this.sensorMats.set(s.id, mat)
       if (s.kind === 'density' && s.box) {
         const { x, y, w, h } = s.box
-        const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16), mat)
-        puck.position.set(x + w / 2, HEIGHT - 0.25, y + h / 2)
+        const cx = x + w / 2,
+          cz = y + h / 2
+        const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.09, 16), mat)
+        puck.position.set(cx, HEIGHT - 0.25, cz)
+        // Translucent glowing zone pad on the floor so all 8 density zones read clearly in 3D.
+        const padMat = new THREE.MeshBasicMaterial({
+          color: color.clone().multiplyScalar(level ? 1.5 : 1.0),
+          transparent: true,
+          opacity: level === 'critical' ? 0.28 : level === 'warning' ? 0.22 : 0.08,
+          depthWrite: false,
+        })
+        padMat.userData.alert = !!level
+        padMat.userData.baseOpacity = padMat.opacity
+        const pad = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2), padMat)
+        pad.position.set(cx, 0.036, cz)
+        pad.renderOrder = 1
+        // Crisp perimeter & raised corner ticks
         const frame = new THREE.LineSegments(
-          new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.01, h)),
-          new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: level ? 0.95 : 0.35 }),
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(w, 0.04, h)),
+          new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: level ? 1 : 0.62 }),
         )
-        frame.position.set(x + w / 2, 0.04, y + h / 2)
+        frame.position.set(cx, 0.055, cz)
         const beam = new THREE.LineSegments(
           new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(x + w / 2, HEIGHT - 0.3, y + h / 2),
-            new THREE.Vector3(x, 0.05, y),
-            new THREE.Vector3(x + w / 2, HEIGHT - 0.3, y + h / 2),
-            new THREE.Vector3(x + w, 0.05, y + h),
+            new THREE.Vector3(cx, HEIGHT - 0.3, cz),
+            new THREE.Vector3(x, 0.06, y),
+            new THREE.Vector3(cx, HEIGHT - 0.3, cz),
+            new THREE.Vector3(x + w, 0.06, y),
+            new THREE.Vector3(cx, HEIGHT - 0.3, cz),
+            new THREE.Vector3(x, 0.06, y + h),
+            new THREE.Vector3(cx, HEIGHT - 0.3, cz),
+            new THREE.Vector3(x + w, 0.06, y + h),
           ]),
-          new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: level ? 0.5 : 0.12 }),
+          new THREE.LineBasicMaterial({ color: color, transparent: true, opacity: level ? 0.45 : 0.14 }),
         )
-        this.sensorGroup.add(puck, frame, beam)
+        this.sensorGroup.add(puck, pad, frame, beam)
       } else if (s.kind === 'counter' && s.door !== undefined) {
         const d = this.venue.doors[s.door]
         const p = doorPoint(this.venue, d)
         const horizontal = d.side === 'N' || d.side === 'S'
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(horizontal ? d.width : 0.03, 0.03, horizontal ? 0.03 : d.width), mat)
-        beam.position.set(p.x, 1.15, p.y)
-        this.sensorGroup.add(beam)
+        const inset = d.side === 'N' ? 0.35 : d.side === 'S' ? -0.35 : d.side === 'W' ? 0.35 : -0.35
+        const bx = horizontal ? p.x : p.x + inset
+        const bz = horizontal ? p.y + inset : p.y
+        // Twin doorway emitter posts + luminous horizontal break-beam across the opening.
+        const beam = new THREE.Mesh(
+          new THREE.BoxGeometry(horizontal ? d.width : 0.055, 0.055, horizontal ? 0.055 : d.width),
+          mat,
+        )
+        beam.position.set(bx, 1.15, bz)
+        const postGeo = new THREE.BoxGeometry(0.06, 1.25, 0.06)
+        const postMat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: level ? 0.95 : 0.65 })
+        const p1 = new THREE.Mesh(postGeo, postMat)
+        const p2 = new THREE.Mesh(postGeo, postMat)
+        const half = d.width / 2
+        p1.position.set(horizontal ? bx - half : bx, 0.625, horizontal ? bz : bz - half)
+        p2.position.set(horizontal ? bx + half : bx, 0.625, horizontal ? bz : bz + half)
+        this.sensorGroup.add(beam, p1, p2)
       }
     }
   }
@@ -733,12 +875,16 @@ export default function Axon({
   onDoor,
   sensors,
   onUnavailable,
+  sync,
+  compact = false,
 }: {
   onUnavailable: () => void
   venue: Venue
   frame?: Snapshot
   onDoor?: (d: number) => void
   sensors?: AxonSensor[]
+  sync?: AxonSync
+  compact?: boolean
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<AxonScene | null>(null)
@@ -747,7 +893,7 @@ export default function Axon({
     const el = host.current!
     let s: AxonScene
     try {
-      s = new AxonScene(el)
+      s = new AxonScene(el, compact)
     } catch {
       onUnavailable()
       return
@@ -755,9 +901,22 @@ export default function Axon({
     s.renderer.domElement.addEventListener('webglcontextlost', onUnavailable)
     const size = new ResizeObserver(s.resize)
     size.observe(el)
+    const unsub = sync
+      ? sync.subscribe((pose, src) => {
+          if (src === s) return
+          if (pose === null) s.frameView(true)
+          else s.applyCameraPose(pose)
+        })
+      : undefined
+    if (sync) {
+      s.onCameraChange = (pose) => sync.publish(pose, s)
+    }
     const key = (event: KeyboardEvent) => {
       if (event.altKey || event.metaKey || event.ctrlKey || document.querySelector('dialog[open]')) return
-      if (event.key === '0') s.frameView(true)
+      if (event.key === '0') {
+        s.frameView(true)
+        if (sync) sync.reset()
+      }
       if (event.target !== el) return
       if (event.key === '+' || event.key === '-' || event.key === '=') {
         s.camera.zoom = THREE.MathUtils.clamp(s.camera.zoom * (event.key === '-' ? 0.8 : 1.25), 0.7, 4)
@@ -776,13 +935,14 @@ export default function Axon({
     window.addEventListener('keydown', key)
     scene.current = s
     return () => {
+      unsub?.()
       window.removeEventListener('keydown', key)
       size.disconnect()
       s.renderer.domElement.removeEventListener('webglcontextlost', onUnavailable)
       s.dispose()
       scene.current = null
     }
-  }, [])
+  }, [sync, compact])
   useEffect(() => {
     scene.current?.build(venue)
   }, [venue])
@@ -792,7 +952,7 @@ export default function Axon({
   useEffect(() => {
     scene.current?.setSensors(sensors)
   }, [sensors, venue])
-  // Keep the door tags pinned to their doors.
+  // Keep the door tags offset cleanly outside each exterior wall normal so they never block doorway queues.
   useEffect(() => {
     const s = scene.current
     if (!s) return
@@ -806,14 +966,27 @@ export default function Axon({
         const tag = tags.current[i]
         if (!tag) return
         const p = doorPoint(venue, d)
-        v3.set(p.x, DOOR_H + 0.9, p.y).project(s.camera)
+        const nx = d.side === 'W' ? -1.45 : d.side === 'E' ? 1.45 : 0
+        const nz = d.side === 'N' ? -1.45 : d.side === 'S' ? 1.45 : 0
+        v3.set(p.x + nx, DOOR_H * 0.75, p.y + nz).project(s.camera)
         tag.style.left = ((v3.x + 1) / 2) * w + 'px'
         tag.style.top = ((1 - v3.y) / 2) * h + 'px'
       })
     }
   }, [venue])
   return (
-    <div className="plan axon navigable" tabIndex={0} role="group" aria-label="Axonometric view. Arrow keys orbit, plus and minus zoom, 0 fits the venue." data-tick={frame?.stats.tick} ref={host} onDoubleClick={() => scene.current?.frameView(true)}>
+    <div
+      className="plan axon navigable"
+      tabIndex={0}
+      role="group"
+      aria-label="Axonometric view. Arrow keys orbit, plus and minus zoom, 0 fits the venue."
+      data-tick={frame?.stats.tick}
+      ref={host}
+      onDoubleClick={() => {
+        scene.current?.frameView(true)
+        sync?.reset()
+      }}
+    >
       {venue.doors.map((d, i) => {
         const closed = frame?.stats.closed[i]
         const Arrow = closed ? X : arrows[d.side]

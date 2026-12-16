@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react'
-import { Plan, fitCamera, type Camera, type Layer } from './render'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { Plan, createAxonSync, fitCamera, type Camera, type Layer } from './render'
 import { difference, region, cellArea } from './fields'
 import { fieldShape, type Snapshot } from './engine'
 import type { Entry, Outcome, Trial } from './analysis'
 import { describeChanges, type Candidate, type ChangeRow, type Study } from './optimizer'
 import { fmt } from './charts'
+
+const Axon = lazy(() => import('./axon'))
 
 export type CompareMode = 'side' | 'wipe' | 'difference'
 const signed = (x: number, d = 1, unit = '%') => (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d) + unit
@@ -83,10 +85,14 @@ export function Comparison({
   playing: boolean
 }) {
   const [mode, setMode] = useState<CompareMode>('side')
+  const [look, setLook] = useState<'plan' | 'axon'>('plan')
+  const [axonError, setAxonError] = useState(false)
   const [basis, setBasis] = useState<'live' | 'final'>('final')
   const [wipe, setWipe] = useState(50)
   const [camera, setCamera] = useState<Camera>(() => fitCamera(source.scenario.venue))
   const [probe, setProbe] = useState<{ x: number; y: number } | null>(null)
+  const axonSync = useMemo(() => createAxonSync(), [])
+  const showAxon = mode === 'side' && look === 'axon' && !axonError
   const va = source.scenario.venue,
     vb = entry.trial.scenario.venue,
     out = entry.outcome!
@@ -139,10 +145,26 @@ export function Comparison({
               ['difference', 'Difference'],
             ] as const
           ).map(([k, l]) => (
-            <button key={k} role="radio" aria-checked={mode === k} onClick={() => setMode(k)}>
+            <button key={k} role="radio" aria-checked={mode === k} onClick={() => { setMode(k); if (k !== 'side') setLook('plan') }}>
               {l}
             </button>
           ))}
+        </div>
+        <div className="segmented small" role="radiogroup" aria-label="Comparison drawing">
+          <button role="radio" aria-checked={!showAxon} onClick={() => setLook('plan')}>
+            Plan
+          </button>
+          <button
+            role="radio"
+            aria-checked={showAxon}
+            onClick={() => {
+              setAxonError(false)
+              setMode('side')
+              setLook('axon')
+            }}
+          >
+            Axon
+          </button>
         </div>
         {mode === 'difference' && (
           <div className="segmented" role="radiogroup" aria-label="Measurement basis">
@@ -156,8 +178,8 @@ export function Comparison({
         )}
         <span className={'tag ' + (winner ? 'good' : 'warn')}>{winner ? 'Confirmed' : 'Exploratory'}</span>
         <b className="proposalName">{entry.trial.name}</b>
-        {controls}
-        <button className="bare" onClick={() => setCamera(fitCamera(va))}>
+        {!showAxon && controls}
+        <button className="bare" onClick={() => (showAxon ? axonSync.reset() : setCamera(fitCamera(va)))}>
           Fit
         </button>
       </div>
@@ -171,7 +193,22 @@ export function Comparison({
                 <b className={i ? 'good' : ''}>{i ? 'Proposed' : 'Original'}</b>
                 <span className="mono">{frames[i]?.stats.left ?? '–'} inside</span>
               </div>
-              {plan(i)}
+              {showAxon ? (
+                <Suspense fallback={<div className="plan" />}>
+                  <Axon
+                    venue={i ? vb : va}
+                    frame={frames[i]}
+                    sync={axonSync}
+                    compact
+                    onUnavailable={() => {
+                      setAxonError(true)
+                      setLook('plan')
+                    }}
+                  />
+                </Suspense>
+              ) : (
+                plan(i)
+              )}
               {frames[i] && (
                 <div className="paneStats">
                   <span>
