@@ -152,9 +152,12 @@ export default function Architecture() {
               Logged operator / auto intervention (exact tick)
             </text>
 
-            {/* Animated telemetry packet */}
+            {/* Animated dual telemetry packets: vermilion control loop + teal counterfactual branch */}
             <circle r="4" className="sch-pulse">
               <animateMotion dur="4.2s" repeatCount="indefinite" path="M 114 114 L 538 114 C 642 114, 642 168, 750 168 L 750 232 L 114 232 L 114 114" />
+            </circle>
+            <circle r="3.5" className="sch-pulse teal">
+              <animateMotion dur="3.4s" repeatCount="indefinite" path="M 326 114 L 538 114 C 642 114, 642 64, 750 64" />
             </circle>
 
             {/* Interactive SVG nodes */}

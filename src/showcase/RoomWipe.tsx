@@ -128,6 +128,7 @@ export default function RoomWipe({ views }: { views: readonly HallView[] }) {
                       strokeDasharray=".28 .22"
                     />
                     <circle cx={cx} cy={cy} r=".18" fill="#86dacf" />
+                    <circle cx={cx} cy={cy} r=".55" fill="none" stroke="#86dacf" strokeWidth=".06" className="wipe-beacon" />
                   </g>
                 ))}
 

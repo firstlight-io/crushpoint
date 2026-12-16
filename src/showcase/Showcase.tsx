@@ -108,7 +108,15 @@ function Brand() {
   )
 }
 
-function Navigation({ presenter, onPresenter }: { presenter: boolean; onPresenter: () => void }) {
+function Navigation({
+  presenter,
+  onPresenter,
+  progress,
+}: {
+  presenter: boolean
+  onPresenter: () => void
+  progress: number
+}) {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
@@ -160,6 +168,9 @@ function Navigation({ presenter, onPresenter }: { presenter: boolean; onPresente
             Open simulator <ArrowUpRight />
           </a>
         </div>
+      </div>
+      <div className="nav-progress" aria-hidden="true">
+        <i style={{ transform: `scaleX(${progress})` }} />
       </div>
     </header>
   )
@@ -458,6 +469,7 @@ function PresenterBar({
 export default function Showcase() {
   const [presenter, setPresenter] = useState(false)
   const [slideIndex, setSlideIndex] = useState(0)
+  const [progress, setProgress] = useState(0)
 
   const goToSlide = (idx: number) => {
     const clamped = Math.max(0, Math.min(deckSlides.length - 1, idx))
@@ -469,6 +481,16 @@ export default function Showcase() {
   useEffect(() => {
     const id = location.hash.slice(1)
     if (chapters.some(([key]) => key === id)) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
@@ -512,66 +534,100 @@ export default function Showcase() {
       <a className="skip" href="#scenario">
         Skip to simulation
       </a>
-      <Navigation presenter={presenter} onPresenter={() => setPresenter((p) => !p)} />
-      <main className="grid-rail">
+      <Navigation presenter={presenter} onPresenter={() => setPresenter((p) => !p)} progress={progress} />
+      <main>
         <section className="hero">
-          <div className="hero-copy">
-            <h1>Read the crowd.</h1>
-            <p>
-              Simulate crowd movement, detect stalled exits from blind sensors alone, and compare interventions live in 2D Plan
-              and 3D Axon before the doors open.
-            </p>
-            <div className="hero-actions">
-              <a className="action hot" href="#scenario">
-                Run the scenario <ArrowDown />
-              </a>
-              <a className="action ghost" href="?scene=alert">
-                Jump to live alert <ArrowUpRight />
-              </a>
+          <div className="hero-inner">
+            <div className="hero-copy">
+              <h1>
+                Read the
+                <br />
+                crowd.
+              </h1>
+              <p>
+                Simulate 600-person movement, detect stalled exits from blind sensors alone, and compare interventions live in 2D
+                Plan and 3D Axon before the doors open.
+              </p>
+              <div className="hero-actions">
+                <a className="action hot" href="#scenario">
+                  Run the scenario <ArrowDown />
+                </a>
+                <a className="action ghost" href="?scene=alert">
+                  Jump to live alert <ArrowUpRight />
+                </a>
+              </div>
+              <dl className="hero-specs" aria-label="Verified system specifications">
+                <div>
+                  <dt>Crowd engine</dt>
+                  <dd>20 Hz · 600 agents</dd>
+                </div>
+                <div>
+                  <dt>Blind sensors</dt>
+                  <dd>12 nodes · 1 Hz</dd>
+                </div>
+                <div>
+                  <dt>Unseen eval</dt>
+                  <dd className="teal">160/160 · 8 s</dd>
+                </div>
+                <div>
+                  <dt>False alarms</dt>
+                  <dd>0 / 40 runs</dd>
+                </div>
+              </dl>
             </div>
           </div>
-          <div className="hero-stage">
-            <Passage fallback={venueSeating} />
-          </div>
+          <Passage fallback={venueSeating} />
         </section>
-        <Playbook />
-        <Architecture />
-        <Platform />
-        <Evidence />
-        <section className="close dark" id="controls">
-          <h2 className="desktop">
-            Your turn
-            <br />
-            at the controls.
-          </h2>
-          <h2 className="phone">
-            Watch the
-            <br />
-            response.
-          </h2>
-          <div>
-            <p className="desktop">
-              Start with a full house, or step in eight seconds after D2 closes — compare timelines live in 2D Plan or synced 3D
-              Axon.
-            </p>
-            <p className="phone">
-              Explore a read-only replay here. Open the simulator on a laptop to control exits and approve actions.
-            </p>
-            <div className="choices">
-              <a className="action hot" href="?scene=alert">
-                <span className="desktop">Respond to the alert</span>
-                <span className="phone">View the alert</span>
-                <ArrowUpRight />
-              </a>
-              <a className="link" href="?scene=ready">
-                Start fresh <ArrowUpRight />
-              </a>
-              <a className="link desktop" href="?scene=doors">
-                Jump to 10 s <ArrowUpRight />
-              </a>
+        <div className="grid-rail">
+          <Playbook />
+          <Architecture />
+          <Platform />
+          <Evidence />
+          <section className="close dark" id="controls">
+            <h2 className="desktop">
+              Your turn
+              <br />
+              at the controls.
+            </h2>
+            <h2 className="phone">
+              Watch the
+              <br />
+              response.
+            </h2>
+            <div>
+              <p className="desktop">
+                Start with a full house, or step in eight seconds after D2 closes — compare timelines live in 2D Plan or synced
+                3D Axon.
+              </p>
+              <p className="phone">
+                Explore a read-only replay here. Open the simulator on a laptop to control exits and approve actions.
+              </p>
+              <div className="launch-grid">
+                <a className="launch-card primary" href="?scene=alert">
+                  <span className="lc-meta">00:18.0 · D2 blocked · Alert live</span>
+                  <strong className="desktop">
+                    Respond to the alert <ArrowUpRight />
+                  </strong>
+                  <strong className="phone">
+                    View the alert <ArrowUpRight />
+                  </strong>
+                </a>
+                <a className="launch-card" href="?scene=ready">
+                  <span className="lc-meta">00:00.0 · 600 inside · All exits open</span>
+                  <strong>
+                    Start fresh <ArrowUpRight />
+                  </strong>
+                </a>
+                <a className="launch-card desktop" href="?scene=doors">
+                  <span className="lc-meta">00:10.0 · Crowd at doors · Pick an exit</span>
+                  <strong>
+                    Jump to 10 s <ArrowUpRight />
+                  </strong>
+                </a>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
       <footer className="dark">
         <div className="footer-inner">

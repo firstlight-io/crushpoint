@@ -171,6 +171,25 @@ export default function Playbook() {
                 : (frame.alert ?? (closed ? 'Checking the drop in flow…' : 'All four exits are open'))}
           </span>
         </div>
+        {frame && (
+          <div className="sensor-log" aria-label="1 Hz sensor stream excerpt">
+            <div className="sl-row">
+              <span className="sl-t">00:10.0</span>
+              <span className="sl-k">C-D2</span>
+              <span className="sl-v">84 /min · nominal</span>
+            </div>
+            <div className={'sl-row ' + (index >= start + 14 ? 'show warn' : 'dim')}>
+              <span className="sl-t">00:13.5</span>
+              <span className="sl-k">C-D2</span>
+              <span className="sl-v">{index >= start + 14 ? 'flow collapse · cross-checking D1/D3/D4' : 'awaiting sensor sample…'}</span>
+            </div>
+            <div className={'sl-row ' + (frame.alert ? 'show hot' : 'dim')}>
+              <span className="sl-t">00:18.0</span>
+              <span className="sl-k">MON</span>
+              <span className="sl-v">{frame.alert ? '0 /min sustained · incident raised' : 'monitoring 12 sensors at 1 Hz'}</span>
+            </div>
+          </div>
+        )}
         <div className="choices">
           {failed || index === end ? (
             <>
