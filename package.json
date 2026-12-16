@@ -1,0 +1,48 @@
+{
+  "name": "crushpoint",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "gate": "vitest run && tsx checks/benchmark.ts",
+    "verify": "npm run gate && npm run build && node checks/browser.mjs && node checks/a11y.mjs && npm run replay",
+    "replay": "tsx checks/replay.ts",
+    "demo": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "bench:monitor": "tsx checks/monitor-eval.ts && node -e \"require('node:fs').copyFileSync('dist-check/monitor-eval.json','src/evidence/monitor-eval.json')\"",
+    "bench:optimizer": "tsx checks/optimizer-bench.ts",
+    "bench:engine": "tsx checks/profile.ts",
+    "bench:graphics": "node checks/graphics.mjs",
+    "bench:render": "node checks/perf-layers.mjs",
+    "shots": "node checks/shots.mjs",
+    "pdf:pages": "node checks/pdf-pages.mjs",
+    "video:frames": "node checks/video-frames.mjs",
+    "check:showcase": "node checks/showcase.mjs",
+    "a11y": "node checks/a11y.mjs",
+    "video:cut": "node checks/video-cut.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource-variable/geist-mono": "^5.2.0",
+    "@types/three": "^0.187.0",
+    "lucide-react": "^0.525.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
+    "pdfjs-dist": "^4.10.38",
+    "playwright": "1.65.0",
+    "prettier": "^3.6",
+    "tsx": "^4.20",
+    "typescript": "5.9.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  }
+}

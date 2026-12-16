@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-16",
+  "venue": "Woxsen auditorium",
+  "tuning_seeds": [
+    0,
+    19
+  ],
+  "eval_seeds": [
+    100,
+    139
+  ],
+  "blocked": {
+    "runs": 160,
+    "detected": 160,
+    "detection_rate": 1,
+    "median_detect_s": 8,
+    "p90_detect_s": 8,
+    "per_door": {
+      "D1": {
+        "runs": 40,
+        "detected": 40,
+        "median_detect_s": 8
+      },
+      "D2": {
+        "runs": 40,
+        "detected": 40,
+        "median_detect_s": 8
+      },
+      "D3": {
+        "runs": 40,
+        "detected": 40,
+        "median_detect_s": 8
+      },
+      "D4": {
+        "runs": 40,
+        "detected": 40,
+        "median_detect_s": 8
+      }
+    }
+  },
+  "baseline": {
+    "runs": 40,
+    "false_blocked_alarms": 0,
+    "runs_with_false_blocked": 0,
+    "runs_with_crush_alert": 0
+  },
+  "effect": {
+    "pairs": 160,
+    "incomplete": {
+      "end_with": 0,
+      "end_without": 1,
+      "t95_with": 0,
+      "t95_without": 0
+    },
+    "improved_exposure": 155,
+    "worse_exposure": 5,
+    "median_exposure_change_pct": -8.91,
+    "median_t95_change_s": -4.45,
+    "median_end_change_s": -0.35,
+    "per_door": {
+      "D1": {
+        "median_exposure_change_pct": -10.33,
+        "median_end_change_s": -1.8
+      },
+      "D2": {
+        "median_exposure_change_pct": -13.22,
+        "median_end_change_s": -3.75
+      },
+      "D3": {
+        "median_exposure_change_pct": -3.59,
+        "median_end_change_s": 2.68
+      },
+      "D4": {
+        "median_exposure_change_pct": -8.38,
+        "median_end_change_s": -0.77
+      }
+    }
+  },
+  "elapsed_s": 335.08
+}

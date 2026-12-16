@@ -1,0 +1,639 @@
+{
+ "generated": "2026-12-16",
+ "command": "npm run bench:optimizer",
+ "note": "cp-1 confirms on 2 fresh seeds, cp-2 live on 5 and thorough on 9. Robust = confirmed winner meeting the rule on at least 4 of 5 holdout seeds.",
+ "budgets": {
+  "live": {
+   "name": "Live",
+   "evaluations": 13,
+   "generations": 3,
+   "first": 7,
+   "batch": 3,
+   "seeds": 5,
+   "finalists": 3
+  },
+  "thorough": {
+   "name": "Thorough",
+   "evaluations": 72,
+   "generations": 6,
+   "first": 16,
+   "batch": 12,
+   "seeds": 9,
+   "finalists": 3
+  }
+ },
+ "summary": {
+  "v1": {
+   "cases": 17,
+   "discovered": 13,
+   "confirmed": 11,
+   "meanSimulations": 18,
+   "meanFullRunEquivalents": 17.999999999999996,
+   "meanExposureConfirmed": -37.86085289612254,
+   "holdout": "50/55",
+   "robust": 9
+  },
+  "live": {
+   "cases": 17,
+   "discovered": 13,
+   "confirmed": 8,
+   "meanSimulations": 21.11764705882353,
+   "meanFullRunEquivalents": 17.906862745098014,
+   "meanExposureConfirmed": -35.49394380739702,
+   "holdout": "37/40",
+   "robust": 8
+  },
+  "thorough": {
+   "cases": 17,
+   "discovered": 14,
+   "confirmed": 7,
+   "meanSimulations": 61.05882352941177,
+   "meanFullRunEquivalents": 54.79411764705875,
+   "meanExposureConfirmed": -44.236621547835,
+   "holdout": "33/35",
+   "robust": 7
+  }
+ },
+ "cases": [
+  {
+   "case": "Woxsen auditorium \u00c2\u00b7 A",
+   "v1": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 8,
+    "holdout": null,
+    "winner": null
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 13,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 40,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Woxsen auditorium \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -14.681756633255993,
+    "simulations": 13,
+    "holdout": {
+     "passed": 3,
+     "of": 5,
+     "meanExposure": -12.732444091844513
+    },
+    "winner": "2.1 m aisles + Desks 2 & 3 at rear"
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 25,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 73,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Woxsen auditorium \u00c2\u00b7 D1 blocked 10 s \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 13,
+    "holdout": null,
+    "winner": null
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 13,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 29,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Woxsen auditorium \u00c2\u00b7 C",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -38.23172847012613,
+    "simulations": 15,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -20.436909697415143
+    },
+    "winner": "New opening \u00c2\u00b7 W + Desk 1 inward"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -19.149809199458097,
+    "simulations": 14,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -13.530563133911212
+    },
+    "winner": "1.90 m aisles + New 1.8 m opening, E wall at 15.0 m + New 1.8 m opening, W wall at 15.0 m",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -20.2595484200669,
+    "simulations": 78,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -15.326376226071442
+    },
+    "winner": "1.90 m aisles + New 1.8 m opening, W wall at 12.3 m + Registration to rear-left on west wall + Registration to rear-right on east wall"
+   }
+  },
+  {
+   "case": "Woxsen concert floor \u00c2\u00b7 A",
+   "v1": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 17,
+    "holdout": null,
+    "winner": null
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 13,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 71,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Woxsen conference hall \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -67.23364978902943,
+    "simulations": 21,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -50.863994339065016
+    },
+    "winner": "2.1 m aisles + Desk 1 by stage"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -51.78006329113916,
+    "simulations": 26,
+    "holdout": {
+     "passed": 4,
+     "of": 5,
+     "meanExposure": -30.5409706104899
+    },
+    "winner": "2.00 m aisles",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 52,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Campus auditorium \u00c2\u00b7 D1 blocked 15 s \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -17.029197288878958,
+    "simulations": 22,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -16.456913957250016
+    },
+    "winner": "Desks 1 & 2 at rear + 5 banks, 1.7 m aisles"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -32.63632891957804,
+    "simulations": 30,
+    "holdout": {
+     "passed": 4,
+     "of": 5,
+     "meanExposure": -29.716966655304873
+    },
+    "winner": "5 banks of 9 \u00c3\u2014 14 \u00c2\u00b7 1.30 m aisles + Desk to front-left on west wall + Desk to front-right on east wall",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 84,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Campus auditorium \u00c2\u00b7 D2 blocked 15 s \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -27.00159258723001,
+    "simulations": 22,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -20.49707977519048
+    },
+    "winner": "5 banks, 1.7 m aisles + Desks 1 & 2 at rear"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -25.090487910815146,
+    "simulations": 20,
+    "holdout": {
+     "passed": 4,
+     "of": 5,
+     "meanExposure": -14.858273962609934
+    },
+    "winner": "5 banks of 9 \u00c3\u2014 14 \u00c2\u00b7 1.30 m aisles + Desk to front-left on west wall + Desk to front-right on east wall",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -31.394698395566778,
+    "simulations": 75,
+    "holdout": {
+     "passed": 4,
+     "of": 5,
+     "meanExposure": -18.62692379010347
+    },
+    "winner": "5 banks of 9 \u00c3\u2014 14 \u00c2\u00b7 1.30 m aisles + Desk to rear-left + Desk to rear-right"
+   }
+  },
+  {
+   "case": "Campus auditorium \u00c2\u00b7 D3 blocked 15 s \u00c2\u00b7 A",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -18.977220450583715,
+    "simulations": 16,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -17.319428922024017
+    },
+    "winner": "Desks 1 & 2 at rear"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -18.720602364016354,
+    "simulations": 21,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -18.858299629358527
+    },
+    "winner": "Desk to front-left on west wall + Desk to rear-right",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -17.81555418553471,
+    "simulations": 59,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -16.08822047623504
+    },
+    "winner": "Desk to rear-left + Desk to rear-right"
+   }
+  },
+  {
+   "case": "Festival hall \u00c2\u00b7 A",
+   "v1": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 21,
+    "holdout": null,
+    "winner": null
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 30,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 84,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Lecture hall \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -35.228589376701116,
+    "simulations": 21,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -26.075693236624943
+    },
+    "winner": "Desk 1 at rear"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -33.147204578767145,
+    "simulations": 21,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -26.01971222831699
+    },
+    "winner": "Desk to front-left on west wall",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -36.36769735464512,
+    "simulations": 42,
+    "holdout": {
+     "passed": 4,
+     "of": 5,
+     "meanExposure": -26.005104906480604
+    },
+    "winner": "Desk to front-left on west wall + Seating 0.3 m forward"
+   }
+  },
+  {
+   "case": "Synthetic 11 \u00c2\u00b7 A",
+   "v1": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 6,
+    "holdout": null,
+    "winner": null
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 9,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": false,
+    "exposure": null,
+    "simulations": 15,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Synthetic 23 \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -54.71592915419918,
+    "simulations": 20,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -51.6060953990095
+    },
+    "winner": "Desk 1 rotated + Barrier 1 outward"
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 26,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 49,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Synthetic 37 \u00c2\u00b7 C",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -58.42948213806577,
+    "simulations": 25,
+    "holdout": {
+     "passed": 4,
+     "of": 5,
+     "meanExposure": -51.066649598269876
+    },
+    "winner": "New opening \u00c2\u00b7 E + Widen D3 by 1 m"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -55.315093588948805,
+    "simulations": 21,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -50.976509955303385
+    },
+    "winner": "New 1.8 m opening, W wall at 11.5 m + Widen D1 to 3.5 m + Desk to rear-left on west wall",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -71.17848980838096,
+    "simulations": 77,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -66.14013160743558
+    },
+    "winner": "New 1.8 m opening, W wall at 11.5 m + New 1.8 m opening, N wall at 1.4 m + Widen D3 to 3.1 m"
+   }
+  },
+  {
+   "case": "Synthetic 53 \u00c2\u00b7 A",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -44.04351444536923,
+    "simulations": 22,
+    "holdout": {
+     "passed": 3,
+     "of": 5,
+     "meanExposure": -20.67102970222565
+    },
+    "winner": "Desk 2 at rear"
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 26,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 76,
+    "holdout": null,
+    "winner": null
+   }
+  },
+  {
+   "case": "Synthetic 71 \u00c2\u00b7 B",
+   "v1": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -40.89672152390841,
+    "simulations": 21,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -35.394621110956095
+    },
+    "winner": "Desk 1 by stage + 1.8 m aisles"
+   },
+   "live": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -48.111960606453394,
+    "simulations": 20,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -47.03239349144987
+    },
+    "winner": "Desk to rear-left on west wall + 2 banks of 10 \u00c3\u2014 13 \u00c2\u00b7 3.25 m aisles",
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -68.72100557211354,
+    "simulations": 60,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -49.47857184504409
+    },
+    "winner": "Desk to rear-left on west wall + 2 banks of 10 \u00c3\u2014 13 \u00c2\u00b7 3.25 m aisles"
+   }
+  },
+  {
+   "case": "Synthetic 89 \u00c2\u00b7 C",
+   "v1": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 23,
+    "holdout": null,
+    "winner": null
+   },
+   "live": {
+    "confirmed": false,
+    "discovered": true,
+    "exposure": null,
+    "simulations": 31,
+    "holdout": null,
+    "winner": null,
+    "generations": 3
+   },
+   "thorough": {
+    "confirmed": true,
+    "discovered": true,
+    "exposure": -63.91935709853698,
+    "simulations": 74,
+    "holdout": {
+     "passed": 5,
+     "of": 5,
+     "meanExposure": -67.74336290300542
+    },
+    "winner": "Widen D2 to 3.2 m + New 1.8 m opening, W wall at 7.7 m + Widen D1 to 3.9 m + Barrier to rear-left"
+   }
+  }
+ ]
+}

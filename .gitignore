@@ -11,6 +11,7 @@ __pycache__/
 venv/
 node_modules/
 dist/
+dist-check/
 build/
 .next/
 .env
