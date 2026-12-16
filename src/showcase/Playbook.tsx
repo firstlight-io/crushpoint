@@ -3,7 +3,7 @@ import { ArrowUpRight, DoorClosed, RotateCcw, Radio } from 'lucide-react'
 import { woxsen, banks, depth, pitch } from '../venue'
 import { scenes } from './demo'
 
-type Frame = { points: Float32Array; inside: number; rate: number; alert?: string }
+type Frame = { points: Float32Array; inside: number; rate: number; rates?: number[]; alert?: string }
 const start = scenes.doors * 4,
   end = scenes.alert * 4
 
@@ -208,10 +208,10 @@ export default function Playbook() {
           )}
         </div>
       </div>
-      <figure className="plate">
+      <figure className={'plate ' + (frame?.alert ? 'alert-on' : '')}>
         <div className="caption">
           <span>Woxsen auditorium</span>
-          <span>Estimated plan</span>
+          <span>Estimated plan · 600 agents · 12 sensors</span>
         </div>
         <Plan frame={frame} closed={closed} />
         <figcaption className="telemetry">
@@ -225,6 +225,23 @@ export default function Playbook() {
             D2 flow<b>{frame?.rate ?? '—'} /min</b>
           </div>
         </figcaption>
+        {frame?.rates && (
+          <div className="door-meters" aria-label="Live doorway sensor counters">
+            {frame.rates.map((r, i) => {
+              const stalled = closed && i === 1 && r === 0
+              const pct = Math.min(100, Math.round((r / 180) * 100))
+              return (
+                <div className={'door-meter ' + (stalled ? 'stalled' : '')} key={i}>
+                  <span className="dm-label">D{i + 1}</span>
+                  <span className="dm-track" aria-hidden="true">
+                    <i style={{ width: pct + '%' }} />
+                  </span>
+                  <span className="dm-val">{r} /min</span>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </figure>
     </section>
   )

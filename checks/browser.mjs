@@ -39,7 +39,7 @@ async function session(width, height, reduce = false, video = false) {
     if (m.type() === 'error') errors.push(m.text())
   })
   p.setDefaultTimeout(30000)
-  await p.goto(origin)
+  await p.goto(origin + '/?app')
   await p.locator('.opening').waitFor()
   assert(
     await p.locator('.opening img').evaluate(async (im) => {

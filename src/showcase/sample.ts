@@ -17,6 +17,12 @@ for (let tick = 0; tick <= hz * scenes.alert; tick += step) {
       points,
       inside: stats.left,
       rate: readings.values['C-D2'],
+      rates: [
+        readings.values['C-D1'] ?? 0,
+        readings.values['C-D2'] ?? 0,
+        readings.values['C-D3'] ?? 0,
+        readings.values['C-D4'] ?? 0,
+      ],
       alert: alerts.find((a) => a.id === 'blocked-D2')?.title,
     },
     { transfer: [points.buffer] },

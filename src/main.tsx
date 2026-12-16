@@ -3,12 +3,7 @@ import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 const root = createRoot(document.getElementById('root')!)
 const query = new URLSearchParams(location.search)
-if (query.has('showcase')) {
-  document.title = 'Crushpoint | Crowd simulation and monitoring'
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#f2f2ed')
-  document.body.style.background = '#f2f2ed'
-  import('./showcase/Showcase').then(({ default: Showcase }) => root.render(<Showcase />))
-} else {
+if (query.has('scene') || query.has('app')) {
   // The projector shortcut also works while the simulator chunk loads.
   let enter = false
   const onKey = (event: KeyboardEvent) => {
@@ -19,4 +14,9 @@ if (query.has('showcase')) {
     window.removeEventListener('keydown', onKey)
     root.render(<App scene={query.get('scene')} skipIntro={enter} />)
   })
+} else {
+  document.title = 'Crushpoint | Crowd simulation and monitoring'
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', '#07080a')
+  document.body.style.background = '#07080a'
+  import('./showcase/Showcase').then(({ default: Showcase }) => root.render(<Showcase />))
 }

@@ -38,7 +38,7 @@ async function audit(p, label) {
 }
 try {
   const root = await nav(1280, 720, 'no-preference')
-  await root.goto(base)
+  await root.goto(base + '?app')
   await root.keyboard.press('Enter')
   await root.locator('.reading').waitFor({ timeout: 5000 })
   await root.close()
